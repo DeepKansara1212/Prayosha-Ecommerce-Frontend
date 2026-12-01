@@ -133,7 +133,7 @@ const Hero: FC = () => {
       {/* ── Dot indicators (only when more than one slide) ───────────────────── */}
       {total > 1 && (
         <div
-          className="absolute bottom-2 sm:bottom-3 inset-x-0 z-30 flex justify-center gap-0.5"
+          className="absolute bottom-2 sm:bottom-3 inset-x-0 z-30 flex justify-center gap-0 sm:gap-0.5"
           role="tablist"
           aria-label="Slide navigation"
         >
@@ -144,14 +144,14 @@ const Hero: FC = () => {
               role="tab"
               aria-selected={i === active}
               aria-label={`Slide ${i + 1}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold"
+              className="flex h-8 w-6 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold"
             >
               <span
                 className={cn(
                   'block transition-all duration-300',
                   i === active
-                    ? 'h-2 w-8 rounded-full bg-gold shadow-[0_1px_5px_rgba(0,0,0,0.65)]'
-                    : 'h-3 w-3 rounded-full border-2 border-cream bg-deep/35 shadow-[0_1px_5px_rgba(0,0,0,0.65)] hover:bg-gold',
+                    ? 'h-1.5 w-4 sm:h-2 sm:w-8 rounded-full bg-gold shadow-[0_1px_5px_rgba(0,0,0,0.65)]'
+                    : 'h-1.5 w-1.5 sm:h-3 sm:w-3 rounded-full border sm:border-2 border-cream bg-deep/35 shadow-[0_1px_5px_rgba(0,0,0,0.65)] hover:bg-gold',
                 )}
               />
             </button>

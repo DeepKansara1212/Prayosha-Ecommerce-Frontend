@@ -208,7 +208,7 @@ const BlogPage: FC<BlogPageProps> = ({ onNavigateToPost }) => {
   const filteredPosts = posts.filter((p) => {
     const matchesCategory =
       activeCategory === "All" || p.category === activeCategory;
-    if (activeCategory === "All" && p.featured) return false;
+    if (activeCategory === "All" && p.id === featuredPost?.id) return false;
     return matchesCategory;
   });
 

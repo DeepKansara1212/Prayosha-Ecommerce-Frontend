@@ -1,10 +1,13 @@
 import { useState, type FC, type FormEvent, type ChangeEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { cn } from '@/lib/utils'
 import { sendContactMessage } from '@/api/contact.api'
+import { getPublicSettings } from '@/api/settings.api'
+import { hasWhatsAppNumber } from '@/lib/productInquiry'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -152,12 +155,21 @@ const ContactPage: FC = () => {
   const [errors, setErrors]   = useState<ContactErrors>({})
   const [loading, setLoading] = useState(false)
   const [sent, setSent]       = useState(false)
+  const [sentViaWhatsApp, setSentViaWhatsApp] = useState(false)
+  const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const { data: settings } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: getPublicSettings,
+    staleTime: 5 * 60 * 1000,
+  })
+  const whatsappNumber = settings?.whatsappNumber?.trim() ?? ''
 
   const set = <K extends keyof ContactForm>(k: K, v: ContactForm[K]) => {
     setForm(f => ({ ...f, [k]: v }))
     setErrors(e => ({ ...e, [k]: undefined }))
     setSubmitError('')
+    setWhatsappFallbackUrl('')
   }
 
   const validate = (): ContactErrors => {
@@ -176,11 +188,32 @@ const ContactPage: FC = () => {
     if (Object.keys(errs).length) { setErrors(errs); return }
     setLoading(true)
     setSubmitError('')
+    setWhatsappFallbackUrl('')
+    setSentViaWhatsApp(false)
+    const whatsappWindow = hasWhatsAppNumber(whatsappNumber)
+      ? window.open('about:blank', '_blank')
+      : null
     try {
       await sendContactMessage({ ...form, productUrl: inquiryProductUrl })
+      whatsappWindow?.close()
       setSent(true)
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Unable to send your message. Please try again.')
+      if (hasWhatsAppNumber(whatsappNumber)) {
+        const message = form.message.trim()
+        const fallbackUrl = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+        setWhatsappFallbackUrl(fallbackUrl)
+
+        if (whatsappWindow && !whatsappWindow.closed) {
+          whatsappWindow.opener = null
+          whatsappWindow.location.href = fallbackUrl
+          setSentViaWhatsApp(true)
+          setSent(true)
+        } else {
+          setSubmitError('Email delivery failed. Your message is ready to send on WhatsApp using the link below.')
+        }
+      } else {
+        setSubmitError(error instanceof Error ? error.message : 'Unable to send your message. Please try again.')
+      }
     } finally {
       setLoading(false)
     }
@@ -213,12 +246,31 @@ const ContactPage: FC = () => {
                       <path d="M20 6 9 17l-5-5" />
                     </svg>
                   </div>
-                  <h2 className="font-display font-light text-[2rem] text-deep mb-2">Message received.</h2>
+                  <h2 className="font-display font-light text-[2rem] text-deep mb-2">
+                    {sentViaWhatsApp ? 'Finish sending on WhatsApp.' : 'Message received.'}
+                  </h2>
                   <p className="font-body font-extralight text-[0.82rem] text-muted max-w-xs leading-relaxed mb-6">
-                    Thank you, {form.name.split(' ')[0]}. We'll respond to <strong>{form.email}</strong> within 24 hours.
+                    {sentViaWhatsApp
+                      ? 'Email delivery failed. Your message is ready in WhatsApp; please tap Send to deliver it.'
+                      : <>Thank you, {form.name.split(' ')[0]}. We'll respond to <strong>{form.email}</strong> within 24 hours.</>}
                   </p>
+                  {sentViaWhatsApp && whatsappFallbackUrl && (
+                    <a
+                      href={whatsappFallbackUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-body text-xs text-gold underline underline-offset-2 mb-6"
+                    >
+                      Open WhatsApp
+                    </a>
+                  )}
                   <button
-                    onClick={() => { setSent(false); setForm({ name: '', email: '', subject: SUBJECTS[0], message: '' }) }}
+                    onClick={() => {
+                      setSent(false)
+                      setSentViaWhatsApp(false)
+                      setWhatsappFallbackUrl('')
+                      setForm({ name: '', email: '', subject: SUBJECTS[0], message: '' })
+                    }}
                     className="font-body text-xs uppercase tracking-[0.05em] text-gold hover:text-gold-light transition-colors underline-offset-2 hover:underline"
                   >
                     Send another message
@@ -292,9 +344,19 @@ const ContactPage: FC = () => {
                       ) : 'Send Message'}
                     </button>
                     {submitError && (
-                      <p role="alert" className="font-body text-xs leading-relaxed text-rose">
-                        {submitError}
-                      </p>
+                      <div role="alert" className="font-body text-xs leading-relaxed text-rose">
+                        <p>{submitError}</p>
+                        {whatsappFallbackUrl && (
+                          <a
+                            href={whatsappFallbackUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block mt-2 underline underline-offset-2"
+                          >
+                            Open WhatsApp to send your message
+                          </a>
+                        )}
+                      </div>
                     )}
                   </form>
                 </>

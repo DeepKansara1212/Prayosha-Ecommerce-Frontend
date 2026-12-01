@@ -4,6 +4,7 @@ import * as ordersApi from '@/api/orders.api'
 import type { Order, OrderStatus } from '@/api/orders.api'
 import StatusTimeline, { StatusTimelineSkeleton } from '@/components/ui/StatusTimeline'
 import FreeGiftBanner from '@/components/ui/FreeGiftBanner'
+import { isOrderInTransit } from '@/lib/orderStatus'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -357,6 +358,18 @@ const OrderDetailPage: FC<OrderDetailPageProps> = ({ orderNumber }) => {
               {/* Status tracker */}
               <Card title="Order Status">
                 <StatusTracker status={order.status} />
+                {isOrderInTransit(order) && (
+                  <p
+                    role="status"
+                    style={{
+                      fontFamily: 'var(--font-body)', fontSize: 13, color: '#7B5EA7',
+                      background: '#F6F1FA', border: '1px solid #E2D9EC', borderRadius: 4,
+                      lineHeight: 1.6, margin: '16px 0 0', padding: '10px 12px',
+                    }}
+                  >
+                    Your order is in transit and can no longer be cancelled.
+                  </p>
+                )}
               </Card>
 
               {/* Shipment tracking */}

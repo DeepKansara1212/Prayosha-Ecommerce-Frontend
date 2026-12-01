@@ -823,7 +823,7 @@ const Navbar: FC = () => {
   const cartItemCount = useCartStore(selectItemCount);
   const firstName = user?.name.trim().split(/\s+/)[0];
   const accountLabel = firstName ? `Hi! ${firstName}` : "Account";
-  const mobileGreeting = firstName ? `Hi, ${firstName}!` : "Hi, Guest!";
+  const mobileGreeting = firstName ? `Hi, ${firstName}!` : "Sign in";
   const accountAvatar = <AccountAvatar src={user?.avatar} />;
 
   const [open, setOpen] = useState(false);

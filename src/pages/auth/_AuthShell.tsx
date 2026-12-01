@@ -1,4 +1,5 @@
 import { forwardRef, useState, type FC, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 // ─── Global CSS injected by AuthShell ─────────────────────────────────────────
 
@@ -95,11 +96,12 @@ const AUTH_CSS = `
       gap: 0;
       max-width: none !important;
     }
-    .auth-shell-left .auth-left-body > img {
+    .auth-shell-left .auth-left-body > .auth-logo-link {
       width: min(68vw, 220px) !important;
+      margin: 0 auto !important;
+    }
+    .auth-shell-left .auth-left-body > .auth-logo-link img {
       max-height: 56px;
-      object-position: center;
-      margin: 0 !important;
     }
     .auth-shell-left .auth-headline,
     .auth-shell-left .auth-headline-italic,
@@ -145,18 +147,28 @@ export const AuthShell: FC<AuthShellProps> = ({ headline, headlineItalic, subtex
           className="auth-left-body"
           style={{ maxWidth: '420px', width: '100%', display: 'flex', flexDirection: 'column' }}
         >
-          <img
-            src="/prayosha-logo.png"
-            alt="Prayosha Crystals"
+          <Link
+            to="/"
+            aria-label="Prayosha Crystals home"
+            className="auth-logo-link"
             style={{
               display: 'block',
               width: 'min(100%, 300px)',
-              height: 'auto',
-              objectFit: 'contain',
-              objectPosition: 'left center',
-              marginBottom: '1.75rem',
+              margin: '0 auto 1.75rem',
             }}
-          />
+          >
+            <img
+              src="/prayosha-logo.png"
+              alt="Prayosha Crystals"
+              style={{
+                display: 'block',
+                width: '100%',
+                height: 'auto',
+                objectFit: 'contain',
+                objectPosition: 'center',
+              }}
+            />
+          </Link>
 
           <h1
             className="auth-headline"

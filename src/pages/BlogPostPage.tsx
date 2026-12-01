@@ -3,91 +3,8 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { fetchBlogs, fetchBlogBySlug } from '@/api/blog.api'
-import type { BlogPost, BlogSection } from '@/types'
-
-// ─── Article content renderer ─────────────────────────────────────────────────
-
-const renderSection = (section: BlogSection, index: number) => {
-  if (!section.type && (section.title || section.description)) {
-    return (
-      <div key={index} id={`article-section-${index}`} className="space-y-3">
-        {section.title && (
-          <h2 className="font-display font-light text-[1.6rem] text-deep mt-10 mb-1">
-            {section.title}
-          </h2>
-        )}
-        {section.description && (
-          <p className="font-body font-extralight text-[0.88rem] leading-[2] text-bark">
-            {section.description}
-          </p>
-        )}
-      </div>
-    )
-  }
-  if (section.type === 'image' && section.image) {
-    return (
-      <figure key={index} id={`article-section-${index}`} className="mx-auto w-full max-w-sm">
-        <div className="aspect-square overflow-hidden">
-          <img
-            src={section.image}
-            alt=""
-            className="h-full w-full object-cover"
-            loading="lazy"
-            onError={event => { event.currentTarget.style.display = 'none' }}
-          />
-        </div>
-      </figure>
-    )
-  }
-  if (section.type === 'paragraph') {
-    return (
-      <p key={index} id={`article-section-${index}`} className="font-body font-extralight text-[0.88rem] leading-[2] text-bark">
-        {section.text ?? section.description}
-      </p>
-    )
-  }
-  if (section.type === 'heading') {
-    return (
-      <h2 key={index} id={`article-section-${index}`} className="font-display font-light text-[1.6rem] text-deep mt-10 mb-1">
-        {section.text}
-      </h2>
-    )
-  }
-  if (section.type === 'subheading') {
-    return (
-      <h3
-        key={index}
-        id={`article-section-${index}`}
-        className="font-body text-xs uppercase tracking-[0.05em] mt-7 mb-1"
-        style={{ color: '#C49A3C' }}
-      >
-        {section.text}
-      </h3>
-    )
-  }
-  if (section.type === 'quote') {
-    return (
-      <blockquote key={index} id={`article-section-${index}`} className="my-8 pl-6" style={{ borderLeft: '2px solid #7B5EA7' }}>
-        <p className="font-display font-light text-[1.18rem] leading-[1.75] italic" style={{ color: '#7B5EA7' }}>
-          {section.text}
-        </p>
-      </blockquote>
-    )
-  }
-  if (section.type === 'list' && section.items) {
-    return (
-      <ul key={index} id={`article-section-${index}`} className="space-y-2 pl-1">
-        {section.items.map((item, j) => (
-          <li key={j} className="flex items-start gap-3">
-            <span className="flex-none mt-[0.35rem] text-xs" style={{ color: '#C49A3C' }}>✦</span>
-            <span className="font-body font-extralight text-[0.85rem] leading-[1.9] text-bark">{item}</span>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  return null
-}
+import type { BlogPost } from '@/types'
+import ArticleSections from '@/components/blog/ArticleSections'
 
 const getPostImage = (post: BlogPost) =>
   post.content.find(section => section.type === 'image' && section.image)?.image ?? post.images[0]
@@ -206,9 +123,33 @@ const BlogPostPage: FC<BlogPostPageProps> = ({ slug, onNavigateToJournal, onNavi
 
         {/* ── Article body ── */}
         <div ref={contentRef} className="reveal">
+          <figure
+            className="max-w-6xl mx-auto"
+            style={{ padding: 'clamp(2rem,4vw,3rem) clamp(1.25rem,5vw,2rem) 0' }}
+          >
+            <div
+              className="relative flex w-full items-center justify-center overflow-hidden"
+              style={{ aspectRatio: '16 / 9', background: post.gradient }}
+            >
+              <span className="select-none text-7xl" aria-hidden="true">
+                {post.emoji}
+              </span>
+              {getPostImage(post) && (
+                <img
+                  src={getPostImage(post)}
+                  alt={post.title}
+                  className="absolute inset-0 h-full w-full object-contain"
+                  fetchPriority="high"
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none'
+                  }}
+                />
+              )}
+            </div>
+          </figure>
           <div
             className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-10 lg:gap-16"
-            style={{ padding: 'clamp(3rem,6vw,5rem) clamp(1.25rem,5vw,2rem)' }}
+            style={{ padding: 'clamp(2rem,4vw,3rem) clamp(1.25rem,5vw,2rem) clamp(3rem,6vw,5rem)' }}
           >
             <aside className="hidden lg:block">
               <div className="sticky top-28">
@@ -245,7 +186,7 @@ const BlogPostPage: FC<BlogPostPageProps> = ({ slug, onNavigateToJournal, onNavi
               </p>
 
               <div className="space-y-6">
-                {post.content.map((section, i) => renderSection(section, i))}
+                <ArticleSections sections={post.content} />
               </div>
 
               <div

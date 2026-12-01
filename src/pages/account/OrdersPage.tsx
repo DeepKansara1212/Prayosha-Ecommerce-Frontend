@@ -5,6 +5,7 @@ import * as ordersApi from '@/api/orders.api'
 import type { Order, PaginatedOrders } from '@/api/orders.api'
 import { OrderCardSkeleton } from '@/components/ui/Skeleton'
 import EmptyState from '@/components/ui/EmptyState'
+import { isOrderInTransit } from '@/lib/orderStatus'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -93,6 +94,14 @@ const OrderCard: FC<{ order: Order; onView: () => void }> = ({ order, onView }) 
               </span>
             )}
           </div>
+          {isOrderInTransit(order) && (
+            <p style={{
+              fontFamily: 'var(--font-body)', fontSize: 12, color: '#7B5EA7',
+              margin: '8px 0 0', lineHeight: 1.5,
+            }}>
+              In-transit orders can no longer be cancelled.
+            </p>
+          )}
         </div>
 
         {/* Price + CTA */}
