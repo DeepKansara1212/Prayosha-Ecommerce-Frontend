@@ -7,7 +7,7 @@ import type { BlogPost } from '@/types'
 import ArticleSections from '@/components/blog/ArticleSections'
 
 const getPostImage = (post: BlogPost) =>
-  post.content.find(section => section.type === 'image' && section.image)?.image ?? post.images[0]
+  post.images[0] ?? post.content.find(section => section.type === 'image' && section.image)?.image
 
 // ─── BlogPostPage ─────────────────────────────────────────────────────────────
 

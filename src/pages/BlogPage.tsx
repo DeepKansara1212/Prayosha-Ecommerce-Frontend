@@ -18,8 +18,8 @@ const CATEGORIES: Array<"All" | BlogCategory> = [
 ];
 
 function getPostImage(post: BlogPost): string | undefined {
-  return post.content.find((section) => section.type === "image" && section.image)?.image
-    ?? post.images[0];
+  return post.images[0]
+    ?? post.content.find((section) => section.type === "image" && section.image)?.image;
 }
 
 // ─── Shared card image area ───────────────────────────────────────────────────

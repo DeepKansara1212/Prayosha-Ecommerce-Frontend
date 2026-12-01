@@ -14,6 +14,8 @@ const ArticleSections: FC<ArticleSectionsProps> = ({
     {sections.map((section, index) => {
       const id = `${idPrefix}-${index}`;
 
+      if (section.type === "image") return null;
+
       if (!section.type && (section.title || section.description)) {
         return (
           <div key={index} id={id} className="space-y-3">
@@ -28,24 +30,6 @@ const ArticleSections: FC<ArticleSectionsProps> = ({
               </p>
             )}
           </div>
-        );
-      }
-
-      if (section.type === "image" && section.image) {
-        return (
-          <figure key={index} id={id} className="mx-auto w-full max-w-sm">
-            <div className="aspect-square overflow-hidden">
-              <img
-                src={section.image}
-                alt=""
-                className="h-full w-full object-cover"
-                loading="lazy"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
-            </div>
-          </figure>
         );
       }
 
