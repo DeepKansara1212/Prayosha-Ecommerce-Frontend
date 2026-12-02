@@ -98,7 +98,7 @@ const BlogPostPage: FC<BlogPostPageProps> = ({ slug, onNavigateToJournal, onNavi
           <div className="max-w-6xl mx-auto">
             <button
               onClick={onNavigateToJournal}
-              className="font-body text-xs uppercase tracking-[0.05em] text-muted hover:text-gold transition-colors bg-transparent border-none cursor-pointer flex items-center gap-2 mb-8"
+              className="font-body text-xs uppercase tracking-[0.05em] text-muted hover:text-gold transition-colors bg-transparent border-none cursor-pointer flex items-center gap-2"
             >
               <span>←</span> Back to Journal
             </button>
@@ -123,68 +123,51 @@ const BlogPostPage: FC<BlogPostPageProps> = ({ slug, onNavigateToJournal, onNavi
 
         {/* ── Article body ── */}
         <div ref={contentRef} className="reveal">
-          <figure
+          <div
             className="max-w-6xl mx-auto"
             style={{ padding: 'clamp(2rem,4vw,3rem) clamp(1.25rem,5vw,2rem) 0' }}
           >
-            <div
-              className="relative flex w-full items-center justify-center overflow-hidden"
-              style={{ aspectRatio: '16 / 9', background: post.gradient }}
+            <figure
+              className="relative mx-auto w-full max-w-xl aspect-square overflow-hidden"
+              style={{ background: post.gradient }}
             >
-              <span className="select-none text-7xl" aria-hidden="true">
-                {post.emoji}
-              </span>
+              {!getPostImage(post) && (
+                <span className="absolute inset-0 flex items-center justify-center select-none text-7xl" aria-hidden="true">
+                  {post.emoji}
+                </span>
+              )}
               {getPostImage(post) && (
                 <img
                   src={getPostImage(post)}
                   alt={post.title}
-                  className="absolute inset-0 h-full w-full object-contain"
+                  className="absolute inset-0 h-full w-full object-cover"
                   fetchPriority="high"
                   onError={(event) => {
                     event.currentTarget.style.display = 'none'
                   }}
                 />
               )}
-            </div>
-          </figure>
-          <div
-            className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-10 lg:gap-16"
-            style={{ padding: 'clamp(2rem,4vw,3rem) clamp(1.25rem,5vw,2rem) clamp(3rem,6vw,5rem)' }}
+            </figure>
+          </div>
+          <header
+            className="max-w-3xl mx-auto"
+            style={{ padding: 'clamp(2rem,4vw,3rem) clamp(1.25rem,5vw,2rem) 0' }}
           >
-            <aside className="hidden lg:block">
-              <div className="sticky top-28">
-                <p className="font-body text-xs uppercase tracking-[0.05em] text-deep mb-4">In this article</p>
-                <nav className="flex flex-col gap-2 border-l border-warm pl-4" aria-label="Article contents">
-                  <span className="font-body text-xs text-gold">Overview</span>
-                  {post.content.map((section, index) => {
-                    const label = section.type === 'heading' || section.type === 'subheading'
-                      ? section.text
-                      : !section.type ? section.title : undefined
-                    return label ? (
-                      <a
-                        key={index}
-                        href={`#article-section-${index}`}
-                        className="font-body text-xs leading-relaxed text-muted hover:text-amethyst transition-colors"
-                      >
-                        {label}
-                      </a>
-                    ) : null
-                  })}
-                </nav>
-              </div>
-            </aside>
-
+            <p
+              className="font-display font-light leading-[1.7] text-deep mb-8 pb-8"
+              style={{
+                fontSize: 'clamp(1.05rem,2.5vw,1.3rem)',
+                borderBottom: '1px solid rgba(196,184,154,0.4)',
+              }}
+            >
+              {post.excerpt}
+            </p>
+          </header>
+          <div
+            className="max-w-3xl mx-auto"
+            style={{ padding: 'clamp(3rem,5vw,4rem) clamp(1.25rem,5vw,2rem) clamp(3rem,6vw,5rem)' }}
+          >
             <article className="min-w-0 max-w-3xl">
-              <p
-                className="font-display font-light leading-[1.7] text-deep mb-8 pb-8"
-                style={{
-                  fontSize: 'clamp(1.05rem,2.5vw,1.3rem)',
-                  borderBottom: '1px solid rgba(196,184,154,0.4)',
-                }}
-              >
-                {post.excerpt}
-              </p>
-
               <div className="space-y-6">
                 <ArticleSections sections={post.content} />
               </div>
@@ -195,7 +178,7 @@ const BlogPostPage: FC<BlogPostPageProps> = ({ slug, onNavigateToJournal, onNavi
               >
                 <div className="w-12 h-12 rounded-full bg-warm flex items-center justify-center text-xl flex-none">🌙</div>
                 <div>
-                  <p className="font-body text-xs font-medium text-deep">prayosha crystals Journal</p>
+                  <p className="font-body text-xs font-medium text-deep">Prayosha Crystals Journal</p>
                   <p className="font-body font-extralight text-xs text-muted">Crystal wisdom &amp; sacred rituals</p>
                 </div>
               </div>

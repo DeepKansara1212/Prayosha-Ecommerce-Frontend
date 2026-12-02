@@ -19,7 +19,7 @@ const Footer: FC = () => (
           to="/"
           className="footer-logo"
         >
-          <img src="/prayosha-logo.png" alt="prayosha crystals" />
+          <img src="/prayosha-logo.png" alt="Prayosha Crystals" />
         </Link>
         <p className="footer-description">
           Sacred stones for conscious living. Ethically sourced crystals and healing gems from around the world.
@@ -77,7 +77,7 @@ const Footer: FC = () => (
     {/* Bottom bar */}
     <div className="footer-bottom">
       <p>
-        © {new Date().getFullYear()} prayosha crystals. All rights reserved.
+        © {new Date().getFullYear()} Prayosha Crystals. All rights reserved.
       </p>
       <p>Made with love &amp; moonlight ✦</p>
     </div>

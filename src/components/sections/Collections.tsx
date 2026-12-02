@@ -18,16 +18,14 @@ const CrystalCardItem: FC<CrystalCardProps> = ({ showcase, onNavigate }) => {
 
   return (
     <article
-      className="crystal-card relative overflow-hidden cursor-pointer group"
+      className="crystal-card group cursor-pointer overflow-hidden rounded-sm border border-deep/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
       aria-label={showcase.name}
       onClick={() => onNavigate(showcase.slug)}
     >
-      {/* Gem background / image */}
       <div
         className={cn(
           !hasImage && showcase.bgClass,
-          "w-full aspect-square flex items-center justify-center overflow-hidden text-[clamp(3rem,6vw,5rem)]",
-          "transition-transform duration-[600ms] group-hover:scale-105",
+          "relative w-full aspect-[4/3] flex items-center justify-center overflow-hidden text-[clamp(3rem,6vw,5rem)]",
         )}
         aria-hidden="true"
       >
@@ -35,42 +33,41 @@ const CrystalCardItem: FC<CrystalCardProps> = ({ showcase, onNavigate }) => {
           <img
             src={showcase.image}
             alt=""
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-[600ms] group-hover:scale-105"
           />
         ) : (
           showcase.emoji
         )}
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onNavigate(showcase.slug);
+          }}
+          className="absolute right-3 top-3 flex h-8 w-8 translate-y-1 items-center justify-center bg-cream text-deep text-lg font-light leading-none opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+          aria-label={`Shop ${showcase.name}`}
+        >
+          +
+        </button>
       </div>
 
-      {/* Overlay */}
-      <div className="absolute inset-0 flex flex-col justify-end p-5 card-overlay group-hover:card-overlay-hover transition-all duration-400">
-        {/* <p className="font-body text-tag uppercase tracking-[0.05em] text-gold-light mb-1">
-          {showcase.count} {showcase.count === 1 ? 'piece' : 'pieces'}
-        </p> */}
-        <h3 className="font-display font-light text-cream mb-1 text-[clamp(1.1rem,2.5vw,1.5rem)]">
+      <div className="flex min-h-[82px] flex-col justify-center bg-cream px-4 py-3">
+        <h3 className="line-clamp-2 font-display text-[clamp(1rem,2vw,1.25rem)] font-light leading-tight text-deep">
           {showcase.name}
         </h3>
-        <p className="font-body text-xs text-cream/70">Shop the collection</p>
+        <p className="mt-1 font-body text-xs text-deep/60">Shop the collection</p>
       </div>
-
-      {/* Arrow — appears on hover */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onNavigate(showcase.slug);
-        }}
-        className="absolute top-3 right-3 w-8 h-8 bg-gold text-deep flex items-center justify-center text-lg opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 font-light leading-none"
-        aria-label={`Shop ${showcase.name}`}
-      >
-        +
-      </button>
     </article>
   );
 };
 
 const SkeletonCard: FC = () => (
-  <div className="animate-pulse bg-warm">
-    <div className="w-full aspect-square" />
+  <div className="overflow-hidden rounded-sm border border-deep/10 bg-white">
+    <div className="skeleton-pulse aspect-[4/3] w-full" />
+    <div className="flex min-h-[82px] flex-col justify-center gap-2 bg-cream px-4 py-3">
+      <div className="skeleton-pulse h-4 w-3/4 rounded" />
+      <div className="skeleton-pulse h-3 w-1/2 rounded" />
+    </div>
   </div>
 );
 
